@@ -37,9 +37,22 @@ class MemoPanel: NSPanel {
     /// Panel should not become main window
     override var canBecomeMain: Bool { false }
 
-    /// Make panel key window on click to enable text editing
-    override func mouseDown(with event: NSEvent) {
-        makeKey()
-        super.mouseDown(with: event)
+    /// Non-activating panels still need the app to become active before the
+    /// window server will deliver keyboard events to the text view.
+    override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            if !NSApp.isActive {
+                NSApp.activate(ignoringOtherApps: true)
+            }
+
+            if !isKeyWindow {
+                makeKeyAndOrderFront(nil)
+            }
+        default:
+            break
+        }
+
+        super.sendEvent(event)
     }
 }

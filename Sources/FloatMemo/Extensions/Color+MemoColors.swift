@@ -6,6 +6,6 @@ extension Color {
     }
 
     static func memoTint(for memoColor: MemoColor, colorScheme: ColorScheme) -> Color {
-        memoColor.tintColor(for: colorScheme).opacity(0.15)
+        memoColor.tintColor(for: colorScheme).opacity(0.25)
     }
 }

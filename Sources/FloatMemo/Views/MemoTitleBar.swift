@@ -5,14 +5,16 @@ struct MemoTitleBar: View {
     @State private var isHovering = false
     @State private var showColorPicker = false
     @State private var showOpacitySlider = false
+    @State private var isPulsing = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             // Color dot
             Circle()
                 .fill(viewModel.memo.memoColor.tintColor(for: colorScheme))
-                .frame(width: 12, height: 12)
+                .frame(width: 14, height: 14)
+                .shadow(color: viewModel.memo.memoColor.tintColor(for: colorScheme).opacity(0.4), radius: 2, y: 1)
                 .onTapGesture { showColorPicker.toggle() }
                 .popover(isPresented: $showColorPicker) {
                     ColorPickerView(selectedColor: viewModel.memo.memoColor) { color in
@@ -26,15 +28,15 @@ struct MemoTitleBar: View {
             // Pin indicator (always visible when pinned)
             if viewModel.memo.isPinned {
                 Image(systemName: "pin.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.orange)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.orange.opacity(0.8))
                     .accessibilityLabel("Pinned")
             }
 
             // Folder badge
             if let folderName = viewModel.folderName {
                 Text(folderName)
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.system(size: 10, weight: .medium))
                     .padding(.horizontal, 4)
                     .padding(.vertical, 1)
                     .background(Capsule().fill(.secondary.opacity(0.2)))
@@ -43,7 +45,7 @@ struct MemoTitleBar: View {
 
             // Title or display title
             Text(viewModel.memo.displayTitle)
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 13, weight: .semibold))
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,8 +54,12 @@ struct MemoTitleBar: View {
             // Save indicator
             if viewModel.isDirty {
                 Circle()
-                    .fill(.orange)
+                    .fill(.orange.opacity(0.8))
                     .frame(width: 6, height: 6)
+                    .scaleEffect(isPulsing ? 1.0 : 0.5)
+                    .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: isPulsing)
+                    .onAppear { isPulsing = true }
+                    .onDisappear { isPulsing = false }
                     .accessibilityLabel("Unsaved changes")
             }
 
@@ -69,7 +75,7 @@ struct MemoTitleBar: View {
                     showOpacitySlider.toggle()
                 } label: {
                     Image(systemName: "circle.lefthalf.filled")
-                        .font(.system(size: 11))
+                        .font(.system(size: 12))
                 }
                 .buttonStyle(.plain)
                 .popover(isPresented: $showOpacitySlider) {
@@ -90,7 +96,7 @@ struct MemoTitleBar: View {
                         }
                     }
                 } label: {
-                    Image(systemName: "rectangle.arrowtriangle.2.outward").font(.system(size: 11))
+                    Image(systemName: "rectangle.arrowtriangle.2.outward").font(.system(size: 12))
                 }
                 .menuStyle(.borderlessButton)
                 .frame(width: 16)
@@ -100,7 +106,7 @@ struct MemoTitleBar: View {
                     viewModel.togglePin()
                 } label: {
                     Image(systemName: viewModel.memo.isPinned ? "pin.fill" : "pin")
-                        .font(.system(size: 11))
+                        .font(.system(size: 12))
                         .foregroundStyle(viewModel.memo.isPinned ? .orange : .secondary)
                 }
                 .buttonStyle(.plain)
@@ -113,7 +119,7 @@ struct MemoTitleBar: View {
                     }
                 } label: {
                     Image(systemName: "minus")
-                        .font(.system(size: 11))
+                        .font(.system(size: 12))
                 }
                 .buttonStyle(.plain)
                 .help(viewModel.memo.isCompact ? "Expand memo" : "Collapse memo")
@@ -125,13 +131,13 @@ struct MemoTitleBar: View {
                     // Close is handled by the panel controller
                     NSApp.keyWindow?.close()
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11))
+                    Image(systemName: "xmark.circle")
+                        .font(.system(size: 12))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 12)
         .frame(height: AppConstants.Window.titleBarHeight)
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.15)) {

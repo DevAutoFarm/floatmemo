@@ -17,29 +17,33 @@ struct MemoView: View {
     var body: some View {
         ZStack {
             // Background with vibrancy + color tint
-            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
-            viewModel.memo.memoColor.tintColor(for: colorScheme).opacity(0.15)
-        }
-        .overlay {
+            VisualEffectView(material: .popover, blendingMode: .behindWindow)
+                .allowsHitTesting(false)
+            viewModel.memo.memoColor.tintColor(for: colorScheme)
+                .opacity(0.25)
+                .allowsHitTesting(false)
+
             VStack(spacing: 0) {
                 MemoTitleBar(viewModel: viewModel)
+
+                Divider()
+                    .opacity(0.2)
 
                 if !viewModel.memo.isCompact {
                     if viewModel.isPreviewMode {
                         MemoPreviewView(content: viewModel.memo.content)
                     } else {
-                        MemoTextView(
-                            text: $viewModel.content,
-                            font: NSFont.monospacedSystemFont(
-                                ofSize: CGFloat(viewModel.memo.fontSize),
-                                weight: .regular
-                            ),
-                            onTextChange: { viewModel.markDirty() },
-                            showLineNumbers: showLineNumbers
-                        )
+                        TextEditor(text: $viewModel.content)
+                            .font(.system(size: CGFloat(viewModel.memo.fontSize)))
+                            .scrollContentBackground(.hidden)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .onChange(of: viewModel.content) { viewModel.markDirty() }
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .contextMenu {
             // Export

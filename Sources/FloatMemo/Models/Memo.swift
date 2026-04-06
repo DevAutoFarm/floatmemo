@@ -7,8 +7,8 @@ struct Memo: Codable, Identifiable, Equatable {
     var color: String = MemoColor.yellow.rawValue
     var positionX: Double = 100.0
     var positionY: Double = 100.0
-    var width: Double = 300.0
-    var height: Double = 400.0
+    var width: Double = 320.0
+    var height: Double = 420.0
     var screenID: String = ""
     var isPinned: Bool = false
     var isCompact: Bool = false

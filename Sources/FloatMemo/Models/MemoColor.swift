@@ -18,14 +18,14 @@ enum MemoColor: String, CaseIterable, Codable {
 
     var darkColor: Color {
         switch self {
-        case .yellow: return Color(red: 0.976, green: 0.659, blue: 0.145)
-        case .blue: return Color(red: 0.082, green: 0.396, blue: 0.753)
-        case .green: return Color(red: 0.180, green: 0.490, blue: 0.196)
-        case .pink: return Color(red: 0.678, green: 0.078, blue: 0.341)
-        case .purple: return Color(red: 0.416, green: 0.106, blue: 0.604)
-        case .orange: return Color(red: 0.902, green: 0.318, blue: 0.0)
-        case .gray: return Color(red: 0.259, green: 0.259, blue: 0.259)
-        case .white: return Color(red: 0.188, green: 0.188, blue: 0.188)
+        case .yellow: return Color(red: 0.780, green: 0.580, blue: 0.220)
+        case .blue: return Color(red: 0.180, green: 0.400, blue: 0.620)
+        case .green: return Color(red: 0.220, green: 0.440, blue: 0.250)
+        case .pink: return Color(red: 0.560, green: 0.180, blue: 0.320)
+        case .purple: return Color(red: 0.380, green: 0.200, blue: 0.500)
+        case .orange: return Color(red: 0.720, green: 0.340, blue: 0.100)
+        case .gray: return Color(red: 0.280, green: 0.280, blue: 0.280)
+        case .white: return Color(red: 0.220, green: 0.220, blue: 0.220)
         }
     }
 

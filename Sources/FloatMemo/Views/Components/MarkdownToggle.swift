@@ -7,7 +7,7 @@ struct MarkdownToggle: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: isPreviewMode ? "pencil" : "eye")
-                .font(.system(size: 11))
+                .font(.system(size: 12))
         }
         .buttonStyle(.plain)
         .keyboardShortcut("p", modifiers: [.command, .shift])

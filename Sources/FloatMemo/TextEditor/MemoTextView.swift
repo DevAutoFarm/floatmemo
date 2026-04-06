@@ -1,6 +1,55 @@
 import SwiftUI
 import AppKit
 
+/// NSScrollView subclass that forwards first responder to its document NSTextView
+class FirstResponderScrollView: NSScrollView {
+    override var acceptsFirstResponder: Bool { true }
+
+    override func becomeFirstResponder() -> Bool {
+        if let textView = documentView as? NSTextView {
+            return window?.makeFirstResponder(textView) ?? false
+        }
+        return super.becomeFirstResponder()
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+}
+
+/// NSTextView subclass that properly handles first responder in NSPanel
+class PanelTextView: NSTextView {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if !NSApp.isActive {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+
+        window?.makeKeyAndOrderFront(nil)
+        window?.makeFirstResponder(self)
+
+        super.mouseDown(with: event)
+
+        if window?.firstResponder !== self {
+            window?.makeFirstResponder(self)
+        }
+    }
+
+    override var acceptsFirstResponder: Bool { true }
+
+    override func becomeFirstResponder() -> Bool {
+        let result = super.becomeFirstResponder()
+        // Ensure insertion point is visible
+        if result {
+            needsDisplay = true
+        }
+        return result
+    }
+}
+
 /// NSViewRepresentable wrapper for NSTextView with syntax highlighting and optional line numbers
 struct MemoTextView: NSViewRepresentable {
     @Binding var text: String
@@ -9,7 +58,7 @@ struct MemoTextView: NSViewRepresentable {
     var showLineNumbers: Bool = false
 
     func makeNSView(context: Context) -> NSScrollView {
-        let scrollView = NSScrollView()
+        let scrollView = FirstResponderScrollView()
 
         // Create custom text storage with syntax highlighting
         let storage = MemoTextStorage()
@@ -24,8 +73,8 @@ struct MemoTextView: NSViewRepresentable {
         storage.addLayoutManager(layoutManager)
         layoutManager.addTextContainer(container)
 
-        // Create text view with custom container
-        let textView = NSTextView(frame: .zero, textContainer: container)
+        // Create text view with custom container (PanelTextView handles first responder in NSPanel)
+        let textView = PanelTextView(frame: .zero, textContainer: container)
 
         // Text view configuration
         textView.isRichText = false
@@ -43,7 +92,7 @@ struct MemoTextView: NSViewRepresentable {
         // Editing and selection
         textView.isEditable = true
         textView.isSelectable = true
-        textView.textContainerInset = NSSize(width: 8, height: 8)
+        textView.textContainerInset = NSSize(width: 12, height: 12)
 
         // Appearance
         textView.backgroundColor = .clear
